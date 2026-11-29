@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.1.2-r0] - 2026-11-29
+
+### Changed
+- Merged upstream WebUI 2.1.2.
+
+### Fixed
+- Reuse existing OpenID Connect single sign-on sessions.
+- Allow deleting non-empty mailboxes, calendars and address books with a warning about their contents.
+- Show zero for empty dashboard counter intervals and correct series colors.
+- Keep mail rule alternatives and exceptions in place when editing.
+
 ## [2.1.1-r0] - 2026-11-24
 
 ### Added

@@ -151,13 +151,13 @@ describe('startAuthFlow', () => {
     const target = new URL(navigations[0]);
     expect(`${target.origin}${target.pathname}`).toBe(`${IDP}/login/oauth/authorize`);
     expect(target.searchParams.get('organization')).toBe('acme');
+    expect(target.searchParams.has('prompt')).toBe(false);
     expect(Object.fromEntries(target.searchParams)).toMatchObject({
       response_type: 'code',
       client_id: 'https://admin.example.test/oauth-client.json',
       redirect_uri: 'https://admin.example.test/oauth/callback',
       code_challenge_method: 'S256',
       login_hint: 'admin@example.test',
-      prompt: 'login',
       scope: 'openid',
     });
     expect(target.searchParams.get('state')).toMatch(/^[0-9a-f]{32}$/);

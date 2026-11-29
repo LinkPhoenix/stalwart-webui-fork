@@ -39,6 +39,13 @@ itself stays byte-for-byte alignable with upstream's version of the file.
 
 ## Deviations
 
+### `destroy-container-contents` 🟡
+
+- **Where**: `src/services/jmap/client.ts` and `src/lib/destroyContents.ts`.
+- **What**: upstream maps mailbox, calendar and address book deletion to their JMAP content-removal arguments and warns that contained data is deleted.
+- **Why**: the schema does not describe these object-specific JMAP arguments or the accompanying confirmation text.
+- **Ideal fix**: expose deletion semantics and confirmation text through the server schema.
+
 ### `log-client-filters` 🟡
 
 - **Where**: [`src/lib/logFilters.ts`](src/lib/logFilters.ts) (schema patch), type augmentation in [`src/lib/schemaDeviationTypes.ts`](src/lib/schemaDeviationTypes.ts); applied by the fetch-all mode in [`src/components/lists/clientList.ts`](src/components/lists/clientList.ts) / [`src/components/lists/useDynamicList.ts`](src/components/lists/useDynamicList.ts) (`planClientMode`, `processClientRows`) and excluded from the server filter in [`src/components/lists/listQuery.ts`](src/components/lists/listQuery.ts); Log tools in [`src/components/lists/LogListTools.tsx`](src/components/lists/LogListTools.tsx)
