@@ -5,7 +5,7 @@ How to pull changes from [stalwartlabs/webui](https://github.com/stalwartlabs/we
 Remote name expected: `upstream` → `https://github.com/stalwartlabs/webui.git`  
 Fork remote: `origin` → your GitHub fork.
 
-> Last sync: upstream 2.1.0 (2.0.6 and 2.1.0 each merged as a single step). The 2.0.5 re-architecture
+> Last sync: upstream 2.1.3 (2.0.6 through 2.1.3 each merged as a single step). The 2.0.5 re-architecture
 > analysis is kept in [UPSTREAM_V2_REPORT.md](UPSTREAM_V2_REPORT.md) for history.
 
 ## When to sync

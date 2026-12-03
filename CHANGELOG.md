@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.1.3-r0] - 2026-12-03
+
+### Changed
+- Merged upstream WebUI 2.1.3.
+
+### Fixed
+- Turn off browser auto-translation to avoid a crash when Chrome, Edge or Safari rewrites the page.
+- Enable Save as soon as a field is edited, and keep the Delete, Cancel and Save buttons in place when the unsaved-changes label appears.
+
 ## [2.1.2-r0] - 2026-11-29
 
 ### Changed
