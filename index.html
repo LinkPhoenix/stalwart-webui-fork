@@ -18,6 +18,19 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
   <title>Stalwart WebUI</title>
+  <script>
+    (function () {
+      var theme = null;
+      try {
+        var stored = JSON.parse(localStorage.getItem('stalwart-ui') || 'null');
+        theme = stored && stored.state ? stored.state.theme : null;
+        if (theme !== 'dark' && theme !== 'light') theme = localStorage.getItem('stalwart-brand-scheme');
+      } catch (e) {}
+      // Dark is the default when the user has not chosen a theme yet.
+      if (theme !== 'dark' && theme !== 'light') theme = 'dark';
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    })();
+  </script>
 </head>
 
 <body>

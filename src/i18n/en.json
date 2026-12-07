@@ -250,7 +250,8 @@
     "entriesOverLimit": "Not added, the limit is {{max}}: {{list}}",
     "entriesSample_one": "{{list}} and {{count}} more",
     "entriesSample_other": "{{list}} and {{count}} more",
-    "midnight": "midnight"
+    "midnight": "midnight",
+    "tableSummary": "{{changed}} of {{total}} changed"
   },
   "filters": {
     "after": "After",
@@ -358,11 +359,6 @@
     "bulkSuccessDelete_other": "{{count}} items deleted successfully.",
     "bulkSuccessUpdate_one": "{{count}} item updated successfully.",
     "bulkSuccessUpdate_other": "{{count}} items updated successfully.",
-    "certificateStatus": {
-      "expired": "Expired",
-      "expiringSoon": "Expiring soon",
-      "valid": "Valid"
-    },
     "clearSelection": "Clear selection",
     "confirmItemDescription": "Apply \"{{action}}\" to {{label}}?",
     "confirmMassDescription": "Apply \"{{action}}\" to {{count}} {{name}}?",
@@ -397,6 +393,11 @@
     "sortAscending": "Sort ascending",
     "sortClear": "Clear sort",
     "sortDescending": "Sort descending",
+    "certificateStatus": {
+      "expired": "Expired",
+      "expiringSoon": "Expiring soon",
+      "valid": "Valid"
+    },
     "changeQuota": "Change quota…",
     "changeQuotaDescription_one": "Set a new maximum disk quota for {{count}} account.",
     "changeQuotaDescription_other": "Set a new maximum disk quota for {{count}} accounts.",
@@ -457,14 +458,14 @@
     "clientIdUnavailable": "Sign-in is not configured: the identity provider does not support client metadata documents and no OAuth client id is configured for this application.",
     "discoveryFailed": "Discovery failed for \"{{username}}\": {{status}} {{statusText}}",
     "error": "Authentication failed",
-    "invalidDiscovery": "The identity provider returned invalid sign-in endpoints. Please contact your administrator.",
-    "invalidTokenResponse": "The identity provider returned an invalid token response.",
     "missingData": "Missing OAuth session data. Please try logging in again.",
     "missingParams": "Missing authorization code or state parameter",
     "processing": "Completing sign in...",
     "stateMismatch": "State parameter mismatch. Please try logging in again.",
     "title": "Signing in",
-    "tokenExchangeFailed": "Token exchange failed: {{status}} {{statusText}}"
+    "tokenExchangeFailed": "Token exchange failed: {{status}} {{statusText}}",
+    "invalidDiscovery": "The identity provider returned invalid sign-in endpoints. Please contact your administrator.",
+    "invalidTokenResponse": "The identity provider returned an invalid token response."
   },
   "otp": {
     "codeIncorrect": "That code is incorrect. Make sure your authenticator clock is in sync.",
@@ -516,6 +517,7 @@
     "warningDescription": "A new tab will open sievepad.com with a copy of this script. Sievepad compiles and runs the script entirely in your browser: nothing is uploaded to or stored on any server.",
     "warningTitle": "Debug in Sievepad"
   },
+  "toggleTheme": "Toggle theme",
   "tracing": {
     "activeFilters": "Active filters",
     "addFilter": "Add filter",
@@ -563,129 +565,6 @@
     "objectNotFound": "Object not found",
     "hideEmptyFields": "Hide empty fields",
     "showEmptyFields": "Show {{count}} empty fields"
-  },
-  "appearance": {
-    "colorTheme": "Color theme",
-    "colorThemeDescription": "Pick the accent color used across the interface.",
-    "comfortable": "Comfortable",
-    "compact": "Compact",
-    "corners": "Corners",
-    "cornersDescription": "Choose between rounded and square corners. Applies to every theme.",
-    "dark": "Dark",
-    "description": "Customize how the interface looks and feels.",
-    "label": "Appearance",
-    "light": "Light",
-    "listDensity": "List density",
-    "listDensityDescription": "Choose how tightly rows are packed in admin lists.",
-    "mode": "Mode",
-    "modeDescription": "Switch between light and dark mode.",
-    "rounded": "Rounded",
-    "square": "Square",
-    "switchToDark": "Switch to dark mode",
-    "switchToLight": "Switch to light mode",
-    "theme": {
-      "amber": "Amber",
-      "default": "Default",
-      "forest": "Forest",
-      "ocean": "Ocean",
-      "rose": "Rose",
-      "stalwart": "Stalwart",
-      "teal": "Teal",
-      "violet": "Violet"
-    }
-  },
-  "changelog": {
-    "description": "What's new in this fork, release by release.",
-    "label": "Changelog",
-    "officialNotice": "The official WebUI is maintained by the Stalwart team and is available at"
-  },
-  "mainContent": {},
-  "onboarding": {
-    "title": "Getting Started",
-    "subtitle": "A quick checklist for a new Stalwart install. {{done}} of {{total}} done.",
-    "unknown": "Couldn't be checked — you may not have permission to view this.",
-    "moreTitle": "Want to go further?",
-    "moreDescription": "DNS authentication docs and related settings. The Enterprise Dashboard and Delivery tests cover live metrics and outbound diagnostics.",
-    "domain": {
-      "title": "Configure a domain",
-      "description": "At least one domain must be added and enabled before this server can handle mail for it.",
-      "action": "Go to Domains"
-    },
-    "dkim": {
-      "title": "Set up DKIM signing",
-      "description": "A DKIM signature lets receiving servers verify mail actually came from your domain.",
-      "action": "Go to DKIM Signatures"
-    },
-    "certificate": {
-      "title": "Install a valid TLS certificate",
-      "description": "Required for encrypted SMTP/IMAP/HTTPS connections. Checked for at least one certificate that has not expired.",
-      "action": "Go to TLS Certificates"
-    },
-    "admin": {
-      "title": "Create an administrator account",
-      "description": "A named admin account, separate from the break-glass recovery admin, should be used for day-to-day management.",
-      "action": "Go to Accounts"
-    },
-    "optional": "Optional",
-    "dmarcReports": {
-      "title": "Start receiving DMARC reports",
-      "description": "Publish a DMARC DNS record that sends aggregate reports to this server. Optional — reports may take time to arrive.",
-      "action": "Go to DMARC reports"
-    },
-    "further": {
-      "spfTitle": "Publish SPF",
-      "spfDescription": "Authorise this server to send mail for your domain (DNS TXT).",
-      "dmarcTitle": "Publish DMARC",
-      "dmarcDescription": "Ask receivers to report authentication results back to you.",
-      "spamTitle": "Review spam settings",
-      "spamDescription": "Tune classification and lists once mail is flowing.",
-      "listenersTitle": "Check network listeners",
-      "listenersDescription": "Confirm SMTP/IMAP/HTTPS listeners match how you expose the server.",
-      "openDocs": "Docs",
-      "open": "Open"
-    }
-  },
-  "overview": {
-    "title": "Overview",
-    "subtitle": "Inventory of directory objects, mail readiness, and reports. Live telemetry stays on the Enterprise Dashboard.",
-    "refresh": "Refresh",
-    "refreshCooldown": "Please wait a few seconds before refreshing again",
-    "unavailable": "—",
-    "noPermission": "No inventory objects are available with your current permissions.",
-    "certificatesValid": "{{count}} valid",
-    "countMissingTotal": "The server response did not include a count.",
-    "countQueryRejected": "The server could not complete this count query.",
-    "countRequestFailed": "Could not reach the server. Try refreshing the overview.",
-    "certificatesExpired": "{{count}} expired",
-    "certificatesExpiring": "{{count}} expiring soon",
-    "reportProblemsDetail": "{{count}} with issues in latest {{sample}}",
-    "queueBacklog": "Messages waiting in the queue",
-    "attentionWarn": "Attention",
-    "attentionDanger": "Needs attention",
-    "sections": {
-      "directory": "Directory",
-      "mailReadiness": "Mail readiness",
-      "access": "Access & apps",
-      "reports": "Reports"
-    },
-    "cards": {
-      "users": "Users",
-      "groups": "Groups",
-      "domains": "Domains",
-      "roles": "Roles",
-      "mailingLists": "Mailing lists",
-      "dkim": "DKIM signatures",
-      "certificates": "TLS certificates",
-      "queuedMessages": "Queued messages",
-      "apiKeys": "API keys",
-      "oauthClients": "OAuth clients",
-      "applications": "Web applications",
-      "dmarcExternal": "DMARC (inbound)",
-      "dmarcInternal": "DMARC (outbound)",
-      "tlsExternal": "TLS reports (inbound)",
-      "tlsInternal": "TLS reports (outbound)",
-      "arf": "ARF / abuse reports"
-    }
   },
   "mailRules": {
     "summary": {
@@ -939,6 +818,170 @@
     "search": "Search",
     "searchLabel": "Search {{label}}",
     "noMatch": "No entries match “{{search}}”."
+  },
+  "image": {
+    "wrongType": "Choose a {{types}} image.",
+    "tooLarge": "The image is {{size}}; the limit is {{limit}}.",
+    "notSquare": "The image is {{width}} × {{height}}; it must be square.",
+    "tooSmall": "The image is {{width}} × {{height}}; it must be at least {{min}} × {{min}}.",
+    "badUrl": "Enter an address that starts with https://.",
+    "unreadable": "The file could not be read as an image.",
+    "onDark": "Dark",
+    "onLight": "Light",
+    "squareMin": "square, at least {{min}} × {{min}}",
+    "upTo": "up to {{size}}",
+    "loadFailed": "The image could not be loaded.",
+    "remote": "Remote image",
+    "useUrl": "Use a URL",
+    "remove": "Remove",
+    "drop": "Drop an image here",
+    "upload": "Upload",
+    "url": "Image URL",
+    "replace": "Replace",
+    "reading": "Reading the image...",
+    "invalid": "Not an image"
+  },
+  "brand": {
+    "preview": "Preview",
+    "poweredBy": "Powered by Stalwart",
+    "previewSignIn": "Sign in to {{name}}",
+    "previewCredentials": "Enter your credentials to continue",
+    "previewSignInButton": "Sign in",
+    "previewInvite": "Invitation: Quarterly review",
+    "previewInviteWhen": "Thursday, 10:00 to 11:00 · Organizer: carol@example.com",
+    "previewAccept": "Accept",
+    "previewMaybe": "Maybe",
+    "previewDecline": "Decline",
+    "hidePreview": "Hide preview",
+    "previewSignInTab": "Sign-in page",
+    "previewEmailTab": "Email",
+    "previewScheme": "Colour scheme",
+    "light": "Light",
+    "dark": "Dark",
+    "previewNote": "Uses the values in this form. Empty fields show the built-in look."
+  },
+  "appearance": {
+    "colorTheme": "Color theme",
+    "colorThemeDescription": "Pick the accent color used across the interface.",
+    "comfortable": "Comfortable",
+    "compact": "Compact",
+    "corners": "Corners",
+    "cornersDescription": "Choose between rounded and square corners. Applies to every theme.",
+    "dark": "Dark",
+    "description": "Customize how the interface looks and feels.",
+    "label": "Appearance",
+    "light": "Light",
+    "listDensity": "List density",
+    "listDensityDescription": "Choose how tightly rows are packed in admin lists.",
+    "mode": "Mode",
+    "modeDescription": "Switch between light and dark mode.",
+    "rounded": "Rounded",
+    "square": "Square",
+    "switchToDark": "Switch to dark mode",
+    "switchToLight": "Switch to light mode",
+    "theme": {
+      "amber": "Amber",
+      "default": "Default",
+      "forest": "Forest",
+      "ocean": "Ocean",
+      "rose": "Rose",
+      "stalwart": "Stalwart",
+      "teal": "Teal",
+      "violet": "Violet"
+    }
+  },
+  "changelog": {
+    "description": "What's new in this fork, release by release.",
+    "label": "Changelog",
+    "officialNotice": "The official WebUI is maintained by the Stalwart team and is available at"
+  },
+  "mainContent": {},
+  "onboarding": {
+    "title": "Getting Started",
+    "subtitle": "A quick checklist for a new Stalwart install. {{done}} of {{total}} done.",
+    "unknown": "Couldn't be checked — you may not have permission to view this.",
+    "moreTitle": "Want to go further?",
+    "moreDescription": "DNS authentication docs and related settings. The Enterprise Dashboard and Delivery tests cover live metrics and outbound diagnostics.",
+    "domain": {
+      "title": "Configure a domain",
+      "description": "At least one domain must be added and enabled before this server can handle mail for it.",
+      "action": "Go to Domains"
+    },
+    "dkim": {
+      "title": "Set up DKIM signing",
+      "description": "A DKIM signature lets receiving servers verify mail actually came from your domain.",
+      "action": "Go to DKIM Signatures"
+    },
+    "certificate": {
+      "title": "Install a valid TLS certificate",
+      "description": "Required for encrypted SMTP/IMAP/HTTPS connections. Checked for at least one certificate that has not expired.",
+      "action": "Go to TLS Certificates"
+    },
+    "admin": {
+      "title": "Create an administrator account",
+      "description": "A named admin account, separate from the break-glass recovery admin, should be used for day-to-day management.",
+      "action": "Go to Accounts"
+    },
+    "optional": "Optional",
+    "dmarcReports": {
+      "title": "Start receiving DMARC reports",
+      "description": "Publish a DMARC DNS record that sends aggregate reports to this server. Optional — reports may take time to arrive.",
+      "action": "Go to DMARC reports"
+    },
+    "further": {
+      "spfTitle": "Publish SPF",
+      "spfDescription": "Authorise this server to send mail for your domain (DNS TXT).",
+      "dmarcTitle": "Publish DMARC",
+      "dmarcDescription": "Ask receivers to report authentication results back to you.",
+      "spamTitle": "Review spam settings",
+      "spamDescription": "Tune classification and lists once mail is flowing.",
+      "listenersTitle": "Check network listeners",
+      "listenersDescription": "Confirm SMTP/IMAP/HTTPS listeners match how you expose the server.",
+      "openDocs": "Docs",
+      "open": "Open"
+    }
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "Inventory of directory objects, mail readiness, and reports. Live telemetry stays on the Enterprise Dashboard.",
+    "refresh": "Refresh",
+    "refreshCooldown": "Please wait a few seconds before refreshing again",
+    "unavailable": "—",
+    "noPermission": "No inventory objects are available with your current permissions.",
+    "certificatesValid": "{{count}} valid",
+    "countMissingTotal": "The server response did not include a count.",
+    "countQueryRejected": "The server could not complete this count query.",
+    "countRequestFailed": "Could not reach the server. Try refreshing the overview.",
+    "certificatesExpired": "{{count}} expired",
+    "certificatesExpiring": "{{count}} expiring soon",
+    "reportProblemsDetail": "{{count}} with issues in latest {{sample}}",
+    "queueBacklog": "Messages waiting in the queue",
+    "attentionWarn": "Attention",
+    "attentionDanger": "Needs attention",
+    "sections": {
+      "directory": "Directory",
+      "mailReadiness": "Mail readiness",
+      "access": "Access & apps",
+      "reports": "Reports"
+    },
+    "cards": {
+      "users": "Users",
+      "groups": "Groups",
+      "domains": "Domains",
+      "roles": "Roles",
+      "mailingLists": "Mailing lists",
+      "dkim": "DKIM signatures",
+      "certificates": "TLS certificates",
+      "queuedMessages": "Queued messages",
+      "apiKeys": "API keys",
+      "oauthClients": "OAuth clients",
+      "applications": "Web applications",
+      "dmarcExternal": "DMARC (inbound)",
+      "dmarcInternal": "DMARC (outbound)",
+      "tlsExternal": "TLS reports (inbound)",
+      "tlsInternal": "TLS reports (outbound)",
+      "arf": "ARF / abuse reports"
+    }
   },
   "webApplications": {
     "activeWebUI": "Active WebUI",

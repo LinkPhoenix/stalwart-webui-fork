@@ -16,30 +16,10 @@ import NotFound from './pages/NotFound';
 import { AdminPanel } from './pages/AdminPanel.lazy';
 import { ProtectedRoute } from './components/layout/ProtectedRoute';
 import { getBasePath } from './lib/basePath';
-import { ensureLogoLoaded } from './lib/logoCache';
 import { applyAccessTokenOverride } from './stores/authStore';
 import { QueryProvider } from './data/QueryProvider';
 import { bindQueryClientToAuth, queryClient } from './data/queryClient';
 
-(() => {
-  try {
-    const persisted = localStorage.getItem('stalwart-ui');
-    if (persisted) {
-      const parsed = JSON.parse(persisted);
-      const theme = parsed?.state?.theme;
-      if (theme === 'dark' || theme === 'light') {
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        return;
-      }
-    }
-  } catch {
-    // Storage is unavailable or holds invalid JSON: fall through to the default theme.
-  }
-  // Dark is the default when the user has not chosen a theme yet.
-  document.documentElement.classList.add('dark');
-})();
-
-ensureLogoLoaded();
 applyAccessTokenOverride();
 bindQueryClientToAuth(queryClient);
 

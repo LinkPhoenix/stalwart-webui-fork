@@ -5,7 +5,7 @@
  */
 
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 export type Theme = 'light' | 'dark';
 export type ColorTheme = 'default' | 'stalwart' | 'ocean' | 'forest' | 'violet' | 'rose' | 'amber' | 'teal';
@@ -14,6 +14,8 @@ export type ListDensity = 'comfortable' | 'compact';
 
 interface UIState {
   theme: Theme;
+  themeChoice: Theme | null;
+  cookieNotice: string | null;
   colorTheme: ColorTheme;
   radius: Radius;
   listDensity: ListDensity;
@@ -21,7 +23,9 @@ interface UIState {
   sidebarOpen: boolean;
   activeSection: string;
 
+  toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  applyDefaultScheme: (theme: Theme) => void;
   setColorTheme: (colorTheme: ColorTheme) => void;
   setRadius: (radius: Radius) => void;
   setListDensity: (listDensity: ListDensity) => void;
@@ -30,6 +34,98 @@ interface UIState {
   setSidebarOpen: (open: boolean) => void;
   setActiveSection: (section: string) => void;
 }
+
+interface PersistedUI {
+  theme?: Theme;
+  cookieNotice?: string;
+  colorTheme?: ColorTheme;
+  radius?: Radius;
+  listDensity?: ListDensity;
+  listPageSize?: number;
+}
+
+function isTheme(value: unknown): value is Theme {
+  return value === 'light' || value === 'dark';
+}
+
+export function persistedUI(state: Pick<UIState, 'themeChoice' | 'cookieNotice' | 'colorTheme' | 'radius' | 'listDensity' | 'listPageSize'>): PersistedUI {
+  const out: PersistedUI = {};
+  if (state.themeChoice) out.theme = state.themeChoice;
+  if (state.cookieNotice) out.cookieNotice = state.cookieNotice;
+  if (state.colorTheme) out.colorTheme = state.colorTheme;
+  if (state.radius) out.radius = state.radius;
+  if (state.listDensity) out.listDensity = state.listDensity;
+  if (typeof state.listPageSize === 'number') out.listPageSize = state.listPageSize;
+  return out;
+}
+
+export function mergePersistedUI<T extends UIState>(persisted: unknown, current: T): T {
+  const p = typeof persisted === 'object' && persisted !== null ? (persisted as Record<string, unknown>) : {};
+  const choice = isTheme(p.theme) ? p.theme : null;
+  return {
+    ...current,
+    themeChoice: choice,
+    theme: choice ?? current.theme,
+    cookieNotice: typeof p.cookieNotice === 'string' ? p.cookieNotice : null,
+    colorTheme: (p.colorTheme as ColorTheme) ?? current.colorTheme,
+    radius: (p.radius as Radius) ?? current.radius,
+    listDensity: (p.listDensity as ListDensity) ?? current.listDensity,
+    listPageSize: typeof p.listPageSize === 'number' ? p.listPageSize : current.listPageSize,
+  };
+}
+
+const BRAND_SCHEME_KEY = 'stalwart-brand-scheme';
+
+function storedBrandScheme(): Theme | null {
+  try {
+    const value = localStorage.getItem(BRAND_SCHEME_KEY);
+    return isTheme(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function systemTheme(): Theme {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+export function rememberBrandScheme(scheme: Theme | null) {
+  try {
+    if (scheme) localStorage.setItem(BRAND_SCHEME_KEY, scheme);
+    else localStorage.removeItem(BRAND_SCHEME_KEY);
+  } catch {
+    return;
+  }
+}
+
+function stateOf(entry: unknown): Record<string, unknown> {
+  if (typeof entry !== 'object' || entry === null) return {};
+  const state = (entry as { state?: unknown }).state;
+  return typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {};
+}
+
+export function mergeStoredUI(stored: string | null, next: string): string {
+  let previous: unknown;
+  try {
+    previous = stored ? JSON.parse(stored) : null;
+  } catch {
+    previous = null;
+  }
+  const entry = JSON.parse(next) as Record<string, unknown>;
+  const kept = stateOf(previous);
+  const state = stateOf(entry);
+  const merged: Record<string, unknown> = { ...kept, ...state };
+  if (typeof kept.cookieNotice === 'string') merged.cookieNotice = kept.cookieNotice;
+  return JSON.stringify({ ...entry, state: merged });
+}
+
+const sharedStorage: StateStorage = {
+  getItem: (name) => localStorage.getItem(name),
+  setItem: (name, value) => localStorage.setItem(name, mergeStoredUI(localStorage.getItem(name), value)),
+  removeItem: (name) => localStorage.removeItem(name),
+};
 
 function applyThemeClass(theme: Theme) {
   if (theme === 'dark') {
@@ -80,7 +176,10 @@ export const COLOR_THEMES: { value: ColorTheme; labelKey: string; fallback: stri
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
-      theme: 'dark',
+      // Dark is the default when the user has not chosen a theme yet.
+      theme: storedBrandScheme() ?? 'dark',
+      themeChoice: null,
+      cookieNotice: null,
       colorTheme: 'default',
       radius: 'rounded',
       listDensity: 'comfortable',
@@ -88,7 +187,19 @@ export const useUIStore = create<UIState>()(
       sidebarOpen: typeof window !== 'undefined' ? (window.matchMedia?.('(min-width: 768px)').matches ?? true) : true,
       activeSection: '',
 
+      toggleTheme: () => {
+        const next = get().theme === 'light' ? 'dark' : 'light';
+        applyThemeClass(next);
+        set({ theme: next, themeChoice: next });
+      },
+
       setTheme: (theme) => {
+        applyThemeClass(theme);
+        set({ theme, themeChoice: theme });
+      },
+
+      applyDefaultScheme: (theme) => {
+        if (get().themeChoice || get().theme === theme) return;
         applyThemeClass(theme);
         set({ theme });
       },
@@ -124,13 +235,9 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'stalwart-ui',
-      partialize: (state) => ({
-        theme: state.theme,
-        colorTheme: state.colorTheme,
-        radius: state.radius,
-        listDensity: state.listDensity,
-        listPageSize: state.listPageSize,
-      }),
+      storage: createJSONStorage(() => sharedStorage),
+      partialize: (state) => persistedUI(state),
+      merge: (persisted, current) => mergePersistedUI(persisted, current),
       onRehydrateStorage: () => {
         return (state) => {
           if (state) {

@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+### Added
+- Merged upstream WebUI 2.2.0: branding (Settings > Branding, tenant and domain forms, live preview of the sign-in page and system email), image fields with upload or URL and validation, and brand-aware logo, page title, favicon and colour scheme.
+
+### Changed
+- Merged `stalwartlabs/webui` v2.2.0; revalidated schema deviations. Searchable selects rank word-prefix matches first, nested-field server errors name the field, and embedded sections show their titles.
+
 ## [2.1.3-r0] - 2026-12-03
 
 ### Changed

@@ -5,13 +5,22 @@
  */
 
 import { useEffect } from 'react';
+import { useBrand } from '@/data/branding';
 
-const APP_NAME = 'Stalwart';
+const APP_NAME = 'Stalwart WebUI';
 
-// Keeps the tab title in sync with the current page instead of the static
-// index.html title; falls back to the bare app name when no page title is given.
+export function documentTitle(title: string | null | undefined, appName: string | null | undefined): string {
+  const name = appName || APP_NAME;
+  return title ? `${title} · ${name}` : name;
+}
+
 export function useDocumentTitle(title?: string | null) {
+  const { brand } = useBrand();
+  const appName = brand?.displayName ?? null;
   useEffect(() => {
-    document.title = title ? `${APP_NAME} | ${title}` : APP_NAME;
-  }, [title]);
+    document.title = documentTitle(title, appName);
+    return () => {
+      document.title = documentTitle(null, appName);
+    };
+  }, [title, appName]);
 }
