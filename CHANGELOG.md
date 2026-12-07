@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.2.0-r0] - 2026-12-07
+
 ### Added
 - Merged upstream WebUI 2.2.0: branding (Settings > Branding, tenant and domain forms, live preview of the sign-in page and system email), image fields with upload or URL and validation, and brand-aware logo, page title, favicon and colour scheme.
 
