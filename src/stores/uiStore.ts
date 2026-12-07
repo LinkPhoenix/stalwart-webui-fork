@@ -48,7 +48,9 @@ function isTheme(value: unknown): value is Theme {
   return value === 'light' || value === 'dark';
 }
 
-export function persistedUI(state: Pick<UIState, 'themeChoice' | 'cookieNotice' | 'colorTheme' | 'radius' | 'listDensity' | 'listPageSize'>): PersistedUI {
+export function persistedUI(
+  state: Pick<UIState, 'themeChoice' | 'cookieNotice' | 'colorTheme' | 'radius' | 'listDensity' | 'listPageSize'>,
+): PersistedUI {
   const out: PersistedUI = {};
   if (state.themeChoice) out.theme = state.themeChoice;
   if (state.cookieNotice) out.cookieNotice = state.cookieNotice;
