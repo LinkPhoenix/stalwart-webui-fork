@@ -7,15 +7,11 @@
 import { buildJmapFilter } from '@/lib/listFilter';
 import type { ListPageParams } from '@/data/keys';
 import type { ResolvedSchema } from '@/lib/schemaResolver';
-import { isClientOnlyFilterEnum, isClientSortableColumn } from '@/lib/schemaDeviationTypes';
-import { expandListProperties } from '@/lib/syntheticColumns';
-import type { Field, List } from '@/types/schema';
+import type { Field, Form, List } from '@/types/schema';
 import type { ListSort, ListUrlState } from './listUrlState';
 
 export const LIST_PAGE_SIZE = 25;
-
-/** Rows-per-page choices; the chosen size is remembered between visits (uiStore). */
-export const PAGE_SIZE_OPTIONS = [25, 50, 100];
+export const PAGE_SIZE_OPTIONS = [25, 50, 100] as const;
 
 export type ListItem = Record<string, unknown>;
 
@@ -35,26 +31,15 @@ export function buildListFilter(
 ): Record<string, unknown> | undefined {
   const filter = buildJmapFilter({
     appliedFilters: filters,
-    // SCHEMA-DEVIATION: log-client-filters — client-only filters never reach the server.
-    filters: list.filters?.filter((f) => !isClientOnlyFilterEnum(f)),
+    filters: list.filters,
     filtersStatic: list.filtersStatic,
     isXPrefixed: objectName.startsWith('x:'),
   });
   return Object.keys(filter).length > 0 ? filter : undefined;
 }
 
-export function effectiveSort(sort: ListSort | null, list: Pick<List, 'sort' | 'columns'>): ListSort | null {
-  if (!sort) return null;
-  // SCHEMA-DEVIATION: account-client-sort — client-sortable columns are accepted too.
-  const clientSortable = list.columns.some((c) => c.name === sort.field && isClientSortableColumn(c));
-  return list.sort?.includes(sort.field) || clientSortable ? sort : null;
-}
-
-/** The sort to send to the server: client-sortable columns are sorted in the browser instead. */
-export function serverSort(sort: ListSort | null, list: Pick<List, 'sort' | 'columns'>): ListSort | null {
-  const effective = effectiveSort(sort, list);
-  if (!effective || list.sort?.includes(effective.field)) return effective;
-  return null;
+export function effectiveSort(sort: ListSort | null, list: Pick<List, 'sort'>): ListSort | null {
+  return sort && list.sort?.includes(sort.field) ? sort : null;
 }
 
 export function buildListSort(sort: ListSort | null): Record<string, unknown>[] | undefined {
@@ -67,13 +52,15 @@ export function buildListPageParams(
   objectName: string,
   pageSize = LIST_PAGE_SIZE,
   labelProperty?: string,
+  extraProperties: readonly string[] = [],
 ): ListPageParams {
-  // SCHEMA-DEVIATION: account-quota-usage-column — synthetic columns resolve to the real properties they need.
-  const properties = expandListProperties(list.columns, objectName);
-  if (labelProperty && !properties.includes(labelProperty)) properties.push(labelProperty);
+  const properties = ['id', ...list.columns.map((c) => c.name)];
+  for (const property of labelProperty ? [labelProperty, ...extraProperties] : extraProperties) {
+    if (!properties.includes(property)) properties.push(property);
+  }
   const params: ListPageParams = {
     filter: buildListFilter(state.filters, list, objectName),
-    sort: buildListSort(serverSort(state.sort, list)),
+    sort: buildListSort(effectiveSort(state.sort, list)),
     limit: pageSize,
     calculateTotal: true,
     properties,
@@ -130,4 +117,23 @@ export function pageRange(
     hasPrev: anchors > 0,
     hasNext: total !== null ? start + count < total : count >= pageSize,
   };
+}
+
+export interface SortOption {
+  field: string;
+  label: string;
+}
+
+export function sortOptions(
+  sortable: readonly string[],
+  columns: readonly { name: string; label: string }[],
+  form: Form | null | undefined,
+): SortOption[] {
+  const formLabels = new Map(
+    (form?.sections ?? []).flatMap((section) => section.fields.map((field) => [field.name, field.label] as const)),
+  );
+  return sortable.map((field) => ({
+    field,
+    label: columns.find((column) => column.name === field)?.label ?? formLabels.get(field) ?? field,
+  }));
 }

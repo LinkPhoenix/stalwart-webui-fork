@@ -5,8 +5,7 @@
  */
 
 import { jmapQuery, jmapQueryAllAndGet } from '@/services/jmap/client';
-
-export const ONBOARDING_VIEW_NAME = 'CustomComponent/Onboarding';
+export { ONBOARDING_VIEW_NAME } from './constants';
 
 export type CheckStatus = 'loading' | 'done' | 'pending' | 'unknown';
 

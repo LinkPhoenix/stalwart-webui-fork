@@ -55,7 +55,7 @@ export function Pagination({
           value={String(pageSize)}
           onValueChange={(value) => {
             const next = Number(value);
-            if (PAGE_SIZE_OPTIONS.includes(next)) onPageSize(next);
+            if (PAGE_SIZE_OPTIONS.includes(next as (typeof PAGE_SIZE_OPTIONS)[number])) onPageSize(next);
           }}
           disabled={disabled}
         >

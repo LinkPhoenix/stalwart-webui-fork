@@ -5,7 +5,7 @@
  */
 
 import { useAuthStore } from '@/stores/authStore';
-import { ApiError } from '@/services/errors';
+import { ApiError, NetworkError } from '@/services/errors';
 import { parseTokenResponse } from '@/services/auth/validation';
 import {
   API_TIMEOUT_MS,
@@ -123,7 +123,9 @@ export async function apiFetch(path: string, options?: RequestInit): Promise<Res
       await refreshAccessToken();
     } catch (err) {
       const { accessToken, tokenExpiresAt } = useAuthStore.getState();
-      if (!accessToken || (tokenExpiresAt !== null && tokenExpiresAt <= Date.now())) throw err;
+      if (!accessToken || (tokenExpiresAt !== null && tokenExpiresAt <= Date.now())) {
+        throw err instanceof NetworkError ? expireSession() : err;
+      }
     }
   }
 

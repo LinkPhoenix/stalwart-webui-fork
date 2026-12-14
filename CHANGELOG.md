@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.3.0-r0] - 2026-12-14
+
+### Added
+- Merged upstream WebUI 2.3.0: booking profiles, schedules, booking pages and agenda; meeting polls; video provider settings; and warnings for SVG logos containing text.
+
+### Changed
+- Merged `stalwartlabs/webui` v2.3.0, including the new extension APIs for forms and lists and timezone-aware date handling.
+
+### Fixed
+- Load the theme initialization script as an external script so Content Security Policy no longer blocks it.
+
 ## [2.2.0-r0] - 2026-12-07
 
 ### Added

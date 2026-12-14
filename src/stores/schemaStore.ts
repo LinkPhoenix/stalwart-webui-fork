@@ -8,7 +8,7 @@ import { create } from 'zustand';
 import { layoutViewFor } from '@/lib/layout';
 import type { Schema, LayoutSubItem, LayoutItem } from '@/types/schema';
 
-import { ONBOARDING_VIEW_NAME } from '@/features/onboarding/checklist';
+import { ONBOARDING_VIEW_NAME } from '@/features/onboarding/constants';
 import { OVERVIEW_VIEW_NAME } from '@/features/overview/constants';
 
 // SCHEMA-DEVIATION: onboarding-checklist-nav-entry (see SCHEMA_DEVIATIONS.md)
