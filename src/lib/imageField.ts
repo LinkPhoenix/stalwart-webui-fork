@@ -23,6 +23,7 @@ export type ImageSource =
 export type ImageIssue =
   | { code: 'type'; accepted: readonly string[] }
   | { code: 'tooLarge'; bytes: number; maxBytes: number }
+  | { code: 'compressionFailed' }
   | { code: 'notSquare'; width: number; height: number }
   | { code: 'tooSmall'; width: number; height: number; minSize: number }
   | { code: 'badUrl' }
@@ -201,6 +202,11 @@ export function imageIssueMessage(t: TFunction, issue: ImageIssue): string {
         size: formatSize(issue.bytes, { compact: true }),
         limit: formatSize(issue.maxBytes, { compact: true }),
       });
+    case 'compressionFailed':
+      return t(
+        'image.compressionFailed',
+        'This image could not be reduced enough. Try a smaller file or use an HTTPS image URL.',
+      );
     case 'notSquare':
       return t('image.notSquare', 'The image is {{width}} × {{height}}; it must be square.', {
         width: formatNumber(issue.width),

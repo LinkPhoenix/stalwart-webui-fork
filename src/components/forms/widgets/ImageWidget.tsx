@@ -9,6 +9,15 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { ImageIcon, Link2, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { BufferedInput } from '@/components/forms/widgets/BufferedInputs';
 import { formatList, formatNumber, formatSize } from '@/lib/format';
 import {
@@ -31,7 +40,13 @@ import type { FieldTypeString } from '@/types/schema';
 
 type Loaded = { src: string; width: number; height: number } | { src: string; failed: true };
 
-function readAsDataUrl(file: File): Promise<string> {
+const AVATAR_OUTPUT_TYPE = 'image/webp';
+const AVATAR_MAX_DIMENSION = 2048;
+const AVATAR_RESIZE_FACTOR = 0.75;
+const AVATAR_MAX_RESIZE_ATTEMPTS = 12;
+const AVATAR_QUALITY_LEVELS = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4] as const;
+
+function readAsDataUrl(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => (typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('read')));
@@ -40,13 +55,85 @@ function readAsDataUrl(file: File): Promise<string> {
   });
 }
 
-function imageSize(src: string): Promise<{ width: number; height: number }> {
+function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onload = () => resolve(img);
     img.onerror = () => reject(new Error('decode'));
     img.src = src;
   });
+}
+
+function loadFileImage(file: File): Promise<HTMLImageElement> {
+  const source = URL.createObjectURL(file);
+  return loadImage(source).finally(() => URL.revokeObjectURL(source));
+}
+
+async function imageSize(src: string): Promise<{ width: number; height: number }> {
+  const image = await loadImage(src);
+  return { width: image.naturalWidth, height: image.naturalHeight };
+}
+
+function canvasToWebp(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    try {
+      canvas.toBlob(resolve, AVATAR_OUTPUT_TYPE, quality);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+async function optimizeAvatar(
+  file: File,
+  maxLength: number | undefined,
+  rules: ImageRules,
+): Promise<{ src: string; width: number; height: number } | { issue: ImageIssue }> {
+  const image = await loadFileImage(file);
+  const sourceWidth = image.naturalWidth;
+  const sourceHeight = image.naturalHeight;
+  const dimensionError = dimensionIssue(rules, file.type, sourceWidth, sourceHeight);
+  if (dimensionError) return { issue: dimensionError };
+
+  const maxBytes = maxImageBytes(maxLength, AVATAR_OUTPUT_TYPE, rules.maxBytes);
+  if (maxBytes === null || maxBytes <= 0) return { issue: { code: 'compressionFailed' } };
+
+  const initialScale = Math.min(1, AVATAR_MAX_DIMENSION / Math.max(sourceWidth, sourceHeight));
+  let width = Math.max(1, Math.round(sourceWidth * initialScale));
+  let height = Math.max(1, Math.round(sourceHeight * initialScale));
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  if (!context) return { issue: { code: 'compressionFailed' } };
+
+  for (let attempt = 0; attempt < AVATAR_MAX_RESIZE_ATTEMPTS; attempt++) {
+    canvas.width = width;
+    canvas.height = height;
+    context.clearRect(0, 0, width, height);
+    try {
+      context.drawImage(image, 0, 0, width, height);
+    } catch {
+      return { issue: { code: 'compressionFailed' } };
+    }
+
+    for (const quality of AVATAR_QUALITY_LEVELS) {
+      const blob = await canvasToWebp(canvas, quality);
+      if (!blob || blob.type !== AVATAR_OUTPUT_TYPE) return { issue: { code: 'compressionFailed' } };
+      if (blob.size > maxBytes) continue;
+
+      const dataUrl = await readAsDataUrl(blob);
+      if (encodedLengthIssue(dataUrl, maxLength, blob.type, rules.maxBytes) === null) {
+        return { src: dataUrl, width, height };
+      }
+    }
+
+    const nextWidth = Math.max(1, Math.floor(width * AVATAR_RESIZE_FACTOR));
+    const nextHeight = Math.max(1, Math.floor(height * AVATAR_RESIZE_FACTOR));
+    if (nextWidth === width && nextHeight === height) break;
+    width = nextWidth;
+    height = nextHeight;
+  }
+
+  return { issue: { code: 'compressionFailed' } };
 }
 
 export function ImageThumb({
@@ -121,11 +208,13 @@ export function ImageWidget({ type, formField, value, onChange, readOnly, contro
   const [issue, setIssue] = useState<ImageIssue | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [pendingAvatar, setPendingAvatar] = useState<File | null>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const current = loaded && loaded.src === str ? loaded : null;
   const showUrl = urlMode || source?.kind === 'url' || source?.kind === 'invalid';
   const maxBytes = maxImageBytes(type.maxLength, rules.accept[0] ?? 'image/png', rules.maxBytes);
+  const avatarMaxBytes = maxImageBytes(type.maxLength, AVATAR_OUTPUT_TYPE, rules.maxBytes);
   const hint = ruleHint(t, rules, maxBytes);
   const label = formField.label;
   const issueId = useId();
@@ -139,7 +228,25 @@ export function ImageWidget({ type, formField, value, onChange, readOnly, contro
     }
     const limit = maxImageBytes(type.maxLength, file.type, rules.maxBytes);
     if (limit != null && file.size > limit) {
-      setIssue({ code: 'tooLarge', bytes: file.size, maxBytes: limit });
+      if (formField.name === 'avatar') {
+        setBusy(true);
+        try {
+          const image = await loadFileImage(file);
+          const sizeIssue = dimensionIssue(rules, file.type, image.naturalWidth, image.naturalHeight);
+          if (sizeIssue) {
+            setIssue(sizeIssue);
+          } else {
+            setIssue(null);
+            setPendingAvatar(file);
+          }
+        } catch {
+          setIssue({ code: 'unreadable' });
+        } finally {
+          setBusy(false);
+        }
+      } else {
+        setIssue({ code: 'tooLarge', bytes: file.size, maxBytes: limit });
+      }
       return;
     }
     setBusy(true);
@@ -147,7 +254,22 @@ export function ImageWidget({ type, formField, value, onChange, readOnly, contro
       const dataUri = await readAsDataUrl(file);
       const lengthIssue = encodedLengthIssue(dataUri, type.maxLength, file.type, rules.maxBytes);
       if (lengthIssue) {
-        setIssue(lengthIssue);
+        if (formField.name === 'avatar') {
+          const size = await imageSize(dataUri).catch(() => null);
+          if (!size) {
+            setIssue({ code: 'unreadable' });
+            return;
+          }
+          const sizeIssue = dimensionIssue(rules, file.type, size.width, size.height);
+          if (sizeIssue) {
+            setIssue(sizeIssue);
+          } else {
+            setIssue(null);
+            setPendingAvatar(file);
+          }
+        } else {
+          setIssue(lengthIssue);
+        }
         return;
       }
       const size = await imageSize(dataUri).catch(() => null);
@@ -166,6 +288,30 @@ export function ImageWidget({ type, formField, value, onChange, readOnly, contro
       onChange(dataUri);
     } catch {
       setIssue({ code: 'unreadable' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const optimizeSelectedAvatar = async () => {
+    if (!pendingAvatar || busy) return;
+    setBusy(true);
+    setIssue(null);
+    try {
+      const result = await optimizeAvatar(pendingAvatar, type.maxLength, rules);
+      if ('issue' in result) {
+        setIssue(result.issue);
+        setPendingAvatar(null);
+        return;
+      }
+
+      setLoaded({ src: result.src, width: result.width, height: result.height });
+      setUrlMode(false);
+      onChange(result.src);
+      setPendingAvatar(null);
+    } catch {
+      setIssue({ code: 'compressionFailed' });
+      setPendingAvatar(null);
     } finally {
       setBusy(false);
     }
@@ -343,7 +489,42 @@ export function ImageWidget({ type, formField, value, onChange, readOnly, contro
           {imageIssueMessage(t, issue)}
         </p>
       )}
-      {busy && <span className="sr-only">{t('image.reading', 'Reading the image...')}</span>}
+      {busy && (
+        <span className="sr-only">
+          {pendingAvatar ? t('image.optimizingAvatar', 'Optimizing…') : t('image.reading', 'Reading the image...')}
+        </span>
+      )}
+      <AlertDialog
+        open={pendingAvatar !== null}
+        onOpenChange={(open) => {
+          if (!open && !busy) setPendingAvatar(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('image.optimizeAvatarTitle', 'Optimize avatar before upload?')}</AlertDialogTitle>
+            {pendingAvatar && (
+              <AlertDialogDescription>
+                {t(
+                  'image.optimizeAvatarDescription',
+                  'Your avatar image exceeds the {{limit}} limit. If you continue, a smaller WebP copy will be created by reducing its dimensions and/or quality. Your original file will not be changed.',
+                  {
+                    limit: formatSize(avatarMaxBytes ?? maxBytes ?? pendingAvatar.size, { compact: true }),
+                  },
+                )}
+              </AlertDialogDescription>
+            )}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>{t('image.cancelOptimization', 'Cancel')}</AlertDialogCancel>
+            <Button type="button" disabled={busy} onClick={() => void optimizeSelectedAvatar()}>
+              {busy
+                ? t('image.optimizingAvatar', 'Optimizing…')
+                : t('image.optimizeAvatarAction', 'Optimize and upload')}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.3.0-r1] - 2026-12-14
+
+### Fixed
+- Offer optional WebP optimization for oversized avatar uploads, asking first before reducing dimensions and/or quality to fit the 48 KiB limit.
+
 ## [2.3.0-r0] - 2026-12-14
 
 ### Added

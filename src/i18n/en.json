@@ -1245,6 +1245,12 @@
     "url": "Image URL",
     "replace": "Replace",
     "reading": "Reading the image...",
+    "optimizeAvatarTitle": "Optimize avatar before upload?",
+    "optimizeAvatarDescription": "Your avatar image exceeds the {{limit}} limit. If you continue, a smaller WebP copy will be created by reducing its dimensions and/or quality. Your original file will not be changed.",
+    "optimizeAvatarAction": "Optimize and upload",
+    "optimizingAvatar": "Optimizing…",
+    "cancelOptimization": "Cancel",
+    "compressionFailed": "This image could not be reduced enough. Try a smaller file or use an HTTPS image URL.",
     "invalid": "Not an image"
   },
   "brand": {
