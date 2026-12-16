@@ -407,7 +407,13 @@ function DynamicListView({ viewName, schema, resolved, list, account, switcher }
             onApplyFilters={listState.applyFilters}
           />
         ) : (
-          <Button type="button" variant="secondary" size="sm" onClick={listState.refetch} disabled={listState.isFetching}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={listState.refetch}
+            disabled={listState.isFetching}
+          >
             <RefreshCw className={listState.isFetching ? 'animate-spin' : undefined} aria-hidden />
             {t('list.refresh', 'Refresh')}
           </Button>
