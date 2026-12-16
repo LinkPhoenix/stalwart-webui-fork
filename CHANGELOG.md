@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file. This projec
 
 ## [Unreleased]
 
+## [2.3.1-r0] - 2026-12-16
+
+### Changed
+- Synced with stalwartlabs/webui 2.3.1 (82f2907).
+
+### Fixed
+- Saving a form now includes the latest text even when the edited field still has focus, including on touch devices.
+- The branding preview now shows the same “Sign in” title as the sign-in page.
+
 ## [2.3.0-r1] - 2026-12-14
 
 ### Fixed
